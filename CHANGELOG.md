@@ -3,6 +3,11 @@
 Toutes les évolutions notables de l'application sont consignées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/).
 
+## [2.10.11] — 2027-01-01
+### Corrigé
+- Sauvegardes : si un secret GitHub manque, la tâche **échoue** au lieu de s'afficher
+  comme réussie sans rien sauvegarder.
+
 ## [2.10.10] — 2027-01-01
 ### Ajouté
 - Page **Règles de confidentialité** (`/confidentialite`), demandée par Google pour

@@ -30,18 +30,16 @@ jobs:
           TOKEN: ${{ secrets.GDRIVE_RCLONE_CONF || secrets.GDRIVE_RCLONE_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::warning::Secret GDRIVE_RCLONE_CONF MANQUANT — voir docs/SAUVEGARDE-DRIVE.md."
-            echo "SKIP=1" >> "$GITHUB_ENV"
+            echo "::error::Secret GDRIVE_RCLONE_CONF MANQUANT — AUCUNE sauvegarde effectuée (voir docs/SAUVEGARDE-DRIVE.md)."
+            exit 1
           else
             echo "Accès Google Drive : présent ✔"
           fi
 
       - name: Installer rclone
-        if: env.SKIP != '1'
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
       - name: Configurer rclone
-        if: env.SKIP != '1'
         env:
           RCLONE_CONF_LIMITE: ${{ secrets.GDRIVE_RCLONE_CONF }}
           TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
@@ -49,7 +47,6 @@ jobs:
         run: .github/scripts/rclone-config.sh
 
       - name: Envoyer
-        if: env.SKIP != '1'
         run: |
           rclone copy "$ZIP" "$DEST" --verbose
           echo "✅ Archive $ZIP envoyée sur votre Google Drive."

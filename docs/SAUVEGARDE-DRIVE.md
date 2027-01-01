@@ -46,8 +46,8 @@ puis retirez **rclone** dans [les accès de votre compte Google](https://myaccou
 Tant que `GDRIVE_RCLONE_CONF` n'existe pas, l'ancien accès continue d'être utilisé.
 
 ## Bon à savoir
-- Tant que les secrets ne sont pas configurés, le workflow s'exécute **sans erreur** mais
-  saute l'envoi (avertissement dans le log).
+- Si un secret manque, le workflow **échoue** (croix rouge dans l'onglet Actions) : aucune
+  sauvegarde n'est partie.
 - Les archives portent la **date du jour** ; le cron du lundi garde un instantané hebdomadaire.
 
 ---

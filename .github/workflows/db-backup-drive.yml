@@ -22,15 +22,14 @@ jobs:
           TOKEN: ${{ secrets.GDRIVE_RCLONE_CONF || secrets.GDRIVE_RCLONE_TOKEN }}
         run: |
           MISS=0
-          if [ -z "$DB" ];    then echo "::warning::Secret SUPABASE_DB_URL MANQUANT";     MISS=1; else echo "SUPABASE_DB_URL : présent ✔"; fi
-          if [ -z "$TOKEN" ]; then echo "::warning::Secret GDRIVE_RCLONE_CONF MANQUANT"; MISS=1; else echo "Accès Google Drive : présent ✔"; fi
+          if [ -z "$DB" ];    then echo "::error::Secret SUPABASE_DB_URL MANQUANT";     MISS=1; else echo "SUPABASE_DB_URL : présent ✔"; fi
+          if [ -z "$TOKEN" ]; then echo "::error::Secret GDRIVE_RCLONE_CONF MANQUANT"; MISS=1; else echo "Accès Google Drive : présent ✔"; fi
           if [ "$MISS" = "1" ]; then
-            echo "SKIP=1" >> "$GITHUB_ENV"
-            echo "::warning::Sauvegarde ignorée — voir docs/SAUVEGARDE-DRIVE.md."
+            echo "::error::AUCUNE sauvegarde effectuée — voir docs/SAUVEGARDE-DRIVE.md."
+            exit 1
           fi
 
       - name: Installer le client PostgreSQL 17
-        if: env.SKIP != '1'
         run: |
           sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
           curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
@@ -38,7 +37,6 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-17
 
       - name: Dump de la base (schéma public)
-        if: env.SKIP != '1'
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -59,7 +57,6 @@ jobs:
           fi
 
       - name: Chiffrer le dump
-        if: env.SKIP != '1'
         run: |
           set -euo pipefail
           # Clé PUBLIQUE : elle sait chiffrer, pas déchiffrer. La clé privée n'est jamais ici.
@@ -71,11 +68,9 @@ jobs:
           echo "Dump chiffré ✔"
 
       - name: Installer rclone
-        if: env.SKIP != '1'
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
       - name: Configurer rclone
-        if: env.SKIP != '1'
         env:
           RCLONE_CONF_LIMITE: ${{ secrets.GDRIVE_RCLONE_CONF }}
           TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
@@ -83,7 +78,6 @@ jobs:
         run: .github/scripts/rclone-config.sh
 
       - name: Envoyer
-        if: env.SKIP != '1'
         run: |
           case "$FILE" in *.cms) ;; *) echo "::error::Dump non chiffré, envoi refusé."; exit 1 ;; esac
           rclone copy "$FILE" "$DEST/base-de-donnees/" --verbose
