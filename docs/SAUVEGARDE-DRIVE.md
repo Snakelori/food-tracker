@@ -6,50 +6,42 @@ archive tout le projet et l'envoie dans **votre** Google Drive **à chaque push 
 connecté à **votre propre compte Google** (OAuth) : les fichiers vous appartiennent, dans
 votre Drive, **aucun partage à configurer**.
 
-> ⚠️ Vous seul manipulez le jeton : il est collé dans les *Secrets* GitHub (chiffrés).
+> ⚠️ Vous seul manipulez les accès : ils sont collés dans les *Secrets* GitHub (chiffrés).
 
-## Configuration (une seule fois, ~10 min)
+## Configuration (une seule fois, ~15 min)
 
-### 1. Installer rclone sur votre Mac
-Dans le Terminal :
+La sauvegarde n'a accès **qu'aux fichiers qu'elle crée elle-même**, pas au reste de votre
+Drive (autorisation Google `drive.file`).
+
+### 1. Créer votre accès Google
+Sur [console.cloud.google.com](https://console.cloud.google.com) :
+1. Créez un projet, ex. **Sauvegardes TADAM3D**.
+2. **API et services → Bibliothèque** → **Google Drive API** → **Activer**.
+3. **Google Auth Platform** (écran de consentement) : type **Externe**, nom libre, votre email.
+   Puis **Audience → Publier l'application** (sinon l'accès expire au bout de 7 jours).
+4. **Clients → Créer un client** → type **Application de bureau** → notez l'**ID client** et le
+   **code secret**.
+
+### 2. Autoriser l'accès limité
+Dans le Terminal (rclone requis : `brew install rclone`) :
 ```bash
-brew install rclone
+~/Developpement/TADAM3D-FoodTracker/scripts/autoriser-drive-limite.sh
 ```
-*(Sans Homebrew : `curl https://rclone.org/install.sh | sudo bash`.)*
+La configuration obtenue est copiée dans le presse-papiers.
 
-### 2. Générer le jeton d'accès à votre Drive
-```bash
-rclone authorize "drive"
-```
-- Une page Google s'ouvre dans le navigateur → **connectez-vous à votre compte** → **Autoriser**.
-  *(Si un écran « application non vérifiée » apparaît : Paramètres avancés → Continuer — c'est rclone.)*
-- De retour dans le Terminal, rclone affiche un **jeton** entre deux repères :
-  ```
-  Paste the following into your remote machine --->
-  {"access_token":"…","refresh_token":"…","expiry":"…"}
-  <---End paste
-  ```
-- **Copiez toute la ligne** `{ … }` (le jeton JSON).
+### 3. Ajouter le secret sur GitHub
+`github.com/Snakelori/food-tracker` → **Settings → Secrets and variables → Actions → New
+repository secret** : nom `GDRIVE_RCLONE_CONF`, valeur : **coller** (Cmd+V).
 
-### 3. Préparer le dossier de destination (dans VOTRE Drive)
-1. Dans [Google Drive](https://drive.google.com), créez un dossier, ex. **Sauvegardes Food-Tracker**.
-2. Ouvrez-le ; dans l'URL, copiez l'**ID du dossier** :
-   `https://drive.google.com/drive/folders/`**`CET_IDENTIFIANT`**
+### 4. Tester
+Onglet **Actions** → **Sauvegarde vers Google Drive** → **Run workflow**. Le dossier
+**Sauvegardes TADAM3D-FoodTracker** apparaît à la racine du Drive. Laissez-le à la racine et
+ne le renommez pas (sinon un nouveau serait créé).
 
-### 4. Ajouter les secrets sur GitHub
-Sur `github.com/Snakelori/food-tracker` → **Settings → Secrets and variables → Actions → New repository secret** :
-
-| Nom du secret          | Valeur                                          |
-|------------------------|-------------------------------------------------|
-| `GDRIVE_RCLONE_TOKEN`  | Le **jeton JSON** copié à l'étape 2 (`{ … }`)   |
-| `GDRIVE_FOLDER_ID`     | L'**ID du dossier** (étape 3)                   |
-
-> Si vous aviez créé un ancien secret `GDRIVE_SA_JSON` (méthode compte de service), vous
-> pouvez le **supprimer** : il n'est plus utilisé.
-
-### 5. Tester
-- Onglet **Actions** → **Sauvegarde vers Google Drive** → **Run workflow**.
-- Après ~1 min, `food-tracker-AAAA-MM-JJ.zip` apparaît dans votre dossier Drive. ✅
+### 5. Supprimer l'ancien accès complet
+Une fois le test réussi : supprimez les secrets `GDRIVE_RCLONE_TOKEN` et `GDRIVE_FOLDER_ID`,
+puis retirez **rclone** dans [les accès de votre compte Google](https://myaccount.google.com/connections).
+Tant que `GDRIVE_RCLONE_CONF` n'existe pas, l'ancien accès continue d'être utilisé.
 
 ## Bon à savoir
 - Tant que les secrets ne sont pas configurés, le workflow s'exécute **sans erreur** mais
@@ -81,14 +73,26 @@ votre Drive (sous-dossier `base-de-donnees/`, à côté des sauvegardes du code)
 |---------------------|------------------------------------------|
 | `SUPABASE_DB_URL`   | La chaîne de connexion complète (étape 1) |
 
-*(Le jeton `GDRIVE_RCLONE_TOKEN` déjà en place est réutilisé pour l'envoi.)*
+*(L'accès Google Drive configuré plus haut est réutilisé pour l'envoi.)*
 
 ### 3. Tester
 - Onglet **Actions** → **Sauvegarde base de données vers Drive** → **Run workflow**.
-- Après ~1 min, `food-db-AAAA-MM-JJ.sql.gz` apparaît dans `base-de-donnees/` sur le Drive. ✅
+- Après ~1 min, `food-db-AAAA-MM-JJ.sql.gz.cms` (chiffré) apparaît dans `base-de-donnees/` sur le Drive. ✅
+
+## Chiffrement 🔒
+Chaque dump est chiffré **avant** de quitter GitHub, avec la clé publique
+`.github/cle-publique-sauvegardes.pem`. Seule la **clé privée** peut le relire :
+
+`~/.config/foodtracker/cle-privee-sauvegardes.pem` (sur le Mac, hors du dossier synchronisé Drive)
+
+> ⚠️ **Sans cette clé, les sauvegardes sont définitivement illisibles.** Gardez-en une copie
+> ailleurs que sur le Mac (gestionnaire de mots de passe), mais **jamais** sur Google Drive ni GitHub.
 
 ## Restaurer (en cas de besoin)
+Le fichier déchiffré arrive dans *Téléchargements* (supprimez-le après usage) :
 ```bash
+scripts/dechiffrer-sauvegarde.sh food-db-AAAA-MM-JJ.sql.gz.cms
+cd ~/Downloads
 gunzip food-db-AAAA-MM-JJ.sql.gz
 psql "VOTRE_CHAINE_DE_CONNEXION" -f food-db-AAAA-MM-JJ.sql
 ```

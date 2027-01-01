@@ -3,6 +3,13 @@
 Toutes les évolutions notables de l'application sont consignées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/).
 
+## [2.10.9] — 2027-01-01
+### Sécurité 🔒
+- Sauvegardes de la base **chiffrées** avant l'envoi sur Google Drive (lisibles uniquement
+  avec la clé privée conservée sur le Mac) ; script de déchiffrement fourni.
+- Sauvegardes : prise en charge d'un accès Google Drive **limité** aux fichiers créés par la
+  sauvegarde, en remplacement de l'accès à tout le Drive (voir `docs/SAUVEGARDE-DRIVE.md`).
+
 ## [2.10.8] — 2027-01-01
 ### Sécurité 🔒
 - Rappels Telegram : le texte d'un rappel ne peut plus aboutir dans une requête SQL
