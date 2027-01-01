@@ -1,5 +1,6 @@
 // Initialise le client Supabase (chargé depuis le CDN dans index.html)
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Version FIGÉE : ne pas remettre « @2 », qui suivrait automatiquement toute nouvelle version.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const cfg = window.APP_CONFIG || {};
 

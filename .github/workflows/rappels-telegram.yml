@@ -16,6 +16,8 @@ on:
         type: boolean
         default: false
 
+permissions: {}   # ce workflow n'a besoin d'aucun droit sur le dépôt
+
 jobs:
   rappel:
     runs-on: ubuntu-latest
@@ -51,6 +53,8 @@ jobs:
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST: ${{ github.event.inputs.test }}
           APP_URL: "https://food-tracker-gilt-three.vercel.app/"
+          # Seuls les rappels de CE compte partent vers ce Telegram (UID Supabase)
+          OWNER_UID: "6a4bb730-0031-4fd3-b1ee-f00d7519eb26"
         run: |
           set -euo pipefail
 
@@ -73,6 +77,17 @@ jobs:
             exit 0
           fi
 
+          # Le compte a-t-il bien des rappels actifs ? (détecte un OWNER_UID erroné)
+          NB="$(psql "$DB" -tAq -v ON_ERROR_STOP=1 -v owner="$OWNER_UID" \
+            <<< "select count(*) from public.reminders where enabled and user_id = :'owner'::uuid;")"
+          echo "Rappels actifs pour ce compte : ${NB}"
+          if [ "$NB" = "0" ]; then echo "::warning::Aucun rappel actif pour OWNER_UID — vérifier l'UID si ce n'est pas voulu."; fi
+
+          # 🔒 Le texte des rappels est saisi librement : il ne doit JAMAIS être collé
+          # dans une requête SQL ni affiché ici (les journaux du dépôt sont publics).
+          # Les caractères de contrôle (sauts de ligne, tabulations) sont neutralisés
+          # pour qu'un rappel tienne toujours sur une seule ligne.
+
           # --- Récupérer les rappels DUS (tout calculé côté Postgres, heure de Paris) ---
           QUERY="
           with ctx as (
@@ -81,16 +96,17 @@ jobs:
                    (timezone('Europe/Paris', now()))::time as t,
                    extract(dow from timezone('Europe/Paris', now()))::int as dow
           )
-          select r.id, replace(
+          select r.id, regexp_replace(
             coalesce(nullif(r.message,''),
               case r.kind
                 when 'poids'  then coalesce(r.emoji,'⚖️') || ' Rappel — pense à te peser cette semaine !'
                 when 'encas'  then coalesce(r.emoji,'🍎') || ' Rappel — pense à noter ton encas si tu en as pris.'
                 when 'custom' then coalesce(r.emoji,'⏰') || ' ' || coalesce(r.label,'Rappel')
                 else '⏰ Rappel — tu n''as pas encore saisi ton ' || coalesce(r.label, r.kind) || ' aujourd''hui.'
-              end), chr(9), ' ')
+              end), '[[:cntrl:]]+', ' ', 'g')
           from public.reminders r, ctx
           where r.enabled
+            and r.user_id = :'owner'::uuid
             and (r.weekday is null or r.weekday = ctx.dow)
             and ctx.t >= r.at_time
             and (r.last_sent_on is distinct from ctx.d)
@@ -106,7 +122,7 @@ jobs:
             );
           "
 
-          DUE="$(psql "$DB" -tA -F $'\t' -c "$QUERY")"
+          DUE="$(psql "$DB" -tAq -F $'\t' -v ON_ERROR_STOP=1 -v owner="$OWNER_UID" <<< "$QUERY")"
 
           if [ -z "$DUE" ]; then
             echo "Aucun rappel dû pour le moment."
@@ -116,10 +132,13 @@ jobs:
           # --- Envoyer chaque rappel dû, puis marquer l'envoi (anti-doublon) ---
           while IFS=$'\t' read -r ID MSG; do
             [ -z "$ID" ] && continue
-            echo "Rappel dû : ${MSG}"
+            if ! [[ "$ID" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]; then
+              echo "::warning::Ligne ignorée (identifiant invalide)."; continue
+            fi
+            echo "Un rappel est dû."
             FULL="${MSG}"$'\n'"👉 ${APP_URL}"
             if send "$FULL"; then
-              psql "$DB" -q -c \
-                "update public.reminders set last_sent_on = (timezone('Europe/Paris', now()))::date where id = '${ID}';"
+              psql "$DB" -q -v ON_ERROR_STOP=1 -v id="$ID" \
+                <<< "update public.reminders set last_sent_on = (timezone('Europe/Paris', now()))::date where id = :'id'::uuid;"
             fi
           done <<< "$DUE"

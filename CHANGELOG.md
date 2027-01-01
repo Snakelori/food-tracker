@@ -3,6 +3,14 @@
 Toutes les évolutions notables de l'application sont consignées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/).
 
+## [2.10.8] — 2027-01-01
+### Sécurité 🔒
+- Rappels Telegram : le texte d'un rappel ne peut plus aboutir dans une requête SQL
+  (caractères de contrôle neutralisés, identifiants vérifiés, requêtes paramétrées).
+- Rappels Telegram : seuls les rappels du propriétaire sont envoyés, et leur texte
+  n'apparaît plus dans les journaux GitHub (publics).
+- Bibliothèque Supabase **figée** en version 2.121.0 (plus de mise à jour automatique).
+
 ## [2.10.7] — 2026-11-13
 ### Sécurité 🔒
 - En-têtes de sécurité HTTP : **CSP** (le navigateur n'accepte du code et des échanges
