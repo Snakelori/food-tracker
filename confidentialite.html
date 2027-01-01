@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confidentialité — Mon Journal Alimentaire</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <style>
+    body { margin: 0; background: #f6faf6; color: #22332a; font: 16px/1.6 system-ui, -apple-system, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 4px; }
+    h2 { font-size: 1.1rem; margin: 28px 0 6px; }
+    p, ul { margin: 0 0 10px; }
+    ul { padding-left: 22px; }
+    a { color: #1f7a4d; }
+    .date { color: #5d6f64; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Règles de confidentialité</h1>
+  <p class="date">Mon Journal Alimentaire et Sauvegardes TADAM3D — 1er janvier 2027</p>
+
+  <p>Mon Journal Alimentaire est une application personnelle. Les inscriptions sont fermées.
+  Elle ne contient ni publicité ni outil de suivi, et aucune donnée n'est vendue.</p>
+
+  <h2>Données enregistrées</h2>
+  <p>Adresse email du compte, repas, boissons, activités, ressenti, poids, objectifs, rappels et
+  notes (texte et audio). Elles sont conservées dans une base Supabase, où chaque compte n'a accès
+  qu'à ses propres données.</p>
+
+  <h2>Services utilisés</h2>
+  <ul>
+    <li><strong>Supabase</strong> : compte et base de données.</li>
+    <li><strong>Vercel</strong> : hébergement du site.</li>
+    <li><strong>Anthropic</strong> : analyse des photos de repas, uniquement quand l'utilisateur en
+    envoie une. L'application n'enregistre pas la photo.</li>
+    <li><strong>Open Food Facts</strong> : recherche d'un produit par son code-barres.</li>
+    <li><strong>Telegram</strong> : envoi des rappels de saisie.</li>
+    <li><strong>GitHub</strong> : exécution des sauvegardes et des rappels.</li>
+    <li><strong>esm.sh</strong> : chargement de bibliothèques techniques.</li>
+  </ul>
+
+  <h2>Google Drive</h2>
+  <p>« Sauvegardes TADAM3D » dépose des copies de sauvegarde sur le Google Drive du propriétaire de
+  l'application. Elle demande uniquement l'autorisation <code>drive.file</code> : elle ne peut voir
+  et modifier que les fichiers qu'elle a créés elle-même, pas le reste du Drive.</p>
+  <p>Les sauvegardes de la base sont chiffrées avant l'envoi. Les données obtenues de Google ne
+  servent qu'à cette sauvegarde et ne sont transmises à personne.</p>
+  <p>Cet accès peut être retiré à tout moment depuis
+  <a href="https://myaccount.google.com/connections">les connexions du compte Google</a>.</p>
+
+  <h2>Suppression et contact</h2>
+  <p>Pour toute question ou demande de suppression, écrivez à l'adresse d'assistance affichée sur
+  l'écran d'autorisation Google.</p>
+
+  <p><a href="/">Retour à l'application</a></p>
+</main>
+</body>
+</html>

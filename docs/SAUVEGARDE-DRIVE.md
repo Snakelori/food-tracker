@@ -18,6 +18,8 @@ Sur [console.cloud.google.com](https://console.cloud.google.com) :
 1. Créez un projet, ex. **Sauvegardes TADAM3D**.
 2. **API et services → Bibliothèque** → **Google Drive API** → **Activer**.
 3. **Google Auth Platform** (écran de consentement) : type **Externe**, nom libre, votre email.
+   Dans **Branding**, page d'accueil `https://food-tracker-gilt-three.vercel.app` et règles de
+   confidentialité `https://food-tracker-gilt-three.vercel.app/confidentialite` (pas de logo).
    Puis **Audience → Publier l'application** (sinon l'accès expire au bout de 7 jours).
 4. **Clients → Créer un client** → type **Application de bureau** → notez l'**ID client** et le
    **code secret**.

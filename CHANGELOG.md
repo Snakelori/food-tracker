@@ -3,6 +3,11 @@
 Toutes les évolutions notables de l'application sont consignées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/).
 
+## [2.10.10] — 2027-01-01
+### Ajouté
+- Page **Règles de confidentialité** (`/confidentialite`), demandée par Google pour
+  l'accès Drive limité des sauvegardes.
+
 ## [2.10.9] — 2027-01-01
 ### Sécurité 🔒
 - Sauvegardes de la base **chiffrées** avant l'envoi sur Google Drive (lisibles uniquement
